@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Skin Cancer Classifier</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #667eea !important;
+        }
+        .feature-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-microscope me-2"></i>Skin Cancer AI
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active" href="SkinCancerClassifier/templates/about.html">About</a>
+                <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-primary mb-3">
+                    <i class="fas fa-info-circle me-3"></i>About the Project
+                </h1>
+                <p class="lead text-muted">
+                    Learn about our AI-powered skin cancer classification system
+                </p>
+            </div>
+
+            <!-- Project Overview -->
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <div class="feature-card">
+                        <h3 class="mb-3"><i class="fas fa-project-diagram me-2"></i>Project Overview</h3>
+                        <p class="mb-3">
+                            This Skin Cancer Classifier is an artificial intelligence system designed to assist in the early detection 
+                            and classification of skin lesions. The system uses deep learning techniques to analyze skin images and 
+                            provide preliminary assessments.
+                        </p>
+                        <p class="mb-0">
+                            <strong>Important Note:</strong> This tool is designed for educational and research purposes only. 
+                            It should not replace professional medical diagnosis or consultation with healthcare providers.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="row mb-5">
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4>AI-Powered Analysis</h4>
+                        <p>Advanced deep learning algorithms trained on extensive datasets to provide accurate skin lesion classification.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <h4>Image Processing</h4>
+                        <p>Sophisticated image preprocessing and analysis to extract relevant features from skin lesion images.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Stage Classification</h4>
+                        <p>Classifies skin lesions into 8 categories including cancerous and non-cancerous stages 1-4.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h4>Smart Recommendations</h4>
+                        <p>Provides personalized recommendations based on the classification results and stage assessment.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Details -->
+            <div class="row mb-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="feature-card">
+                        <h3 class="mb-3"><i class="fas fa-cogs me-2"></i>Technical Details</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Model Architecture</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>Convolutional Neural Network (CNN)</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Multiple convolutional layers</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Max pooling and dropout</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Dense layers for classification</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Image Processing</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i>128x128 pixel resolution</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>RGB color space</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Normalization (0-1 range)</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Multiple format support</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classification Categories -->
+            <div class="row mb-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="feature-card">
+                        <h3 class="mb-3"><i class="fas fa-list me-2"></i>Classification Categories</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="text-danger">Cancerous Lesions</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-exclamation-triangle text-danger me-2"></i>Stage 1: Early detection</li>
+                                    <li><i class="fas fa-exclamation-triangle text-danger me-2"></i>Stage 2: Early intervention</li>
+                                    <li><i class="fas fa-exclamation-triangle text-danger me-2"></i>Stage 3: Medical attention</li>
+                                    <li><i class="fas fa-exclamation-triangle text-danger me-2"></i>Stage 4: Urgent care</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="text-success">Non-Cancerous Lesions</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check-circle text-success me-2"></i>Stage 1: Regular monitoring</li>
+                                    <li><i class="fas fa-check-circle text-success me-2"></i>Stage 2: Apply treatments</li>
+                                    <li><i class="fas fa-check-circle text-success me-2"></i>Stage 3: Follow-up care</li>
+                                    <li><i class="fas fa-check-circle text-success me-2"></i>Stage 4: Clinical confirmation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Safety and Disclaimer -->
+            <div class="row mb-5">
+                <div class="col-lg-10 mx-auto">
+                    <div class="feature-card border-warning">
+                        <h3 class="mb-3 text-warning"><i class="fas fa-exclamation-triangle me-2"></i>Important Disclaimer</h3>
+                        <div class="alert alert-warning">
+                            <h5>Medical Disclaimer</h5>
+                            <p class="mb-2">
+                                This AI-powered skin cancer classifier is designed for educational and research purposes only. 
+                                It should not be used as a substitute for professional medical diagnosis, treatment, or advice.
+                            </p>
+                            <p class="mb-2">
+                                <strong>Always consult with qualified healthcare professionals:</strong>
+                            </p>
+                            <ul>
+                                <li>For proper diagnosis and treatment</li>
+                                <li>If you notice any changes in your skin</li>
+                                <li>For regular skin cancer screenings</li>
+                                <li>If you have concerns about skin lesions</li>
+                            </ul>
+                            <p class="mb-0">
+                                The accuracy of AI predictions may vary, and false positives or negatives are possible. 
+                                Professional medical evaluation is essential for accurate diagnosis and appropriate treatment.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back to Home -->
+            <div class="text-center">
+                <a href="/" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home me-2"></i>Back to Classifier
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2024 Skin Cancer AI Classifier. This tool is for educational purposes only.</p>
+        <p><small>Always consult with healthcare professionals for medical diagnosis.</small></p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

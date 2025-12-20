@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Cancer Classifier - Multi-Image Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 2rem auto;
+            padding: 2rem;
+            max-width: 1200px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 0;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+        
+        .upload-area:hover {
+            border-color: #2980b9;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateY(-2px);
+        }
+        
+        .upload-area.dragover {
+            border-color: #27ae60;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            color: #3498db;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .loading-section {
+            text-align: center;
+            padding: 3rem;
+            display: none;
+        }
+        
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #3498db;
+        }
+        
+        .image-result {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .image-result.cancerous {
+            border-left-color: #e74c3c;
+        }
+        
+        .image-result.non-cancerous {
+            border-left-color: #27ae60;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #27ae60);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .summary-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .stat-item {
+            display: inline-block;
+            margin: 0 2rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .error-section {
+            display: none;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #721c24;
+        }
+        
+        .btn-generate-report {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-generate-report:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-upload {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .selected-files {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .file-name {
+            flex: 1;
+            margin-right: 1rem;
+        }
+        
+        .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .remove-file {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .remove-file:hover {
+            background: #c82333;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: #2c3e50 !important;
+        }
+        
+        .nav-link {
+            color: #2c3e50 !important;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #3498db !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-microscope me-2"></i>Skin Cancer Classifier
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/about">
+                    <i class="fas fa-info-circle me-1"></i>About
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-microscope me-3"></i>Skin Cancer Classifier</h1>
+                <p>Advanced AI-powered skin lesion analysis with multi-image support</p>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h4 class="mb-3">Upload Multiple Skin Lesion Images</h4>
+                <p class="text-muted mb-3">
+                    Click to browse or drag and drop your images here<br>
+                    <small>Supported formats: JPG, PNG, JPEG, GIF, BMP (Max: 16MB per image)</small>
+                </p>
+                <button class="btn btn-upload" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-upload me-2"></i>Choose Files
+                </button>
+                <input type="file" id="fileInput" class="file-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+            </div>
+
+            <!-- Selected Files Display -->
+            <div id="selectedFiles" class="selected-files" style="display: none;">
+                <h6><i class="fas fa-images me-2"></i>Selected Files:</h6>
+                <div id="fileList"></div>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary me-2" onclick="uploadFiles()">
+                        <i class="fas fa-play me-2"></i>Analyze Images
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="clearFiles()">
+                        <i class="fas fa-times me-2"></i>Clear All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Section -->
+            <div id="loadingSection" class="loading-section">
+                <div class="spinner"></div>
+                <h4>Analyzing Images...</h4>
+                <p class="text-muted">Please wait while our AI processes your images</p>
+            </div>
+
+            <!-- Error Section -->
+            <div id="errorSection" class="error-section">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span id="errorMessage"></span>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section">
+                <!-- Summary Statistics -->
+                <div class="summary-stats">
+                    <h4><i class="fas fa-chart-bar me-2"></i>Analysis Summary</h4>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalImages">0</span>
+                        <span class="stat-label">Total Images</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="cancerousCount">0</span>
+                        <span class="stat-label">Cancerous</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="nonCancerousCount">0</span>
+                        <span class="stat-label">Non-Cancerous</span>
+                    </div>
+                </div>
+
+                <!-- Individual Image Results -->
+                <div id="imageResults"></div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-generate-report me-3" onclick="generateWordReport()">
+                        <i class="fas fa-file-word me-2"></i>Generate Word Report
+                    </button>
+                    <button class="btn btn-outline-primary me-3" onclick="resetForm()">
+                        <i class="fas fa-redo me-2"></i>Analyze More Images
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="downloadSummary()">
+                        <i class="fas fa-download me-2"></i>Download Summary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedFiles = [];
+        let analysisResults = [];
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            const imageFiles = files.filter(file => file.type.startsWith('image/'));
+            
+            if (imageFiles.length === 0) {
+                alert('Please select valid image files.');
+                return;
+            }
+
+            selectedFiles = [...selectedFiles, ...imageFiles];
+            displaySelectedFiles();
+        }
+
+        function displaySelectedFiles() {
+            const fileList = document.getElementById('fileList');
+            const selectedFilesDiv = document.getElementById('selectedFiles');
+            
+            if (selectedFiles.length === 0) {
+                selectedFilesDiv.style.display = 'none';
+                return;
+            }
+
+            selectedFilesDiv.style.display = 'block';
+            fileList.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-name">
+                        <i class="fas fa-image me-2"></i>${file.name}
+                    </div>
+                    <div class="file-size">${formatFileSize(file.size)}</div>
+                    <button class="remove-file" onclick="removeFile(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            displaySelectedFiles();
+        }
+
+        function clearFiles() {
+            selectedFiles = [];
+            displaySelectedFiles();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function uploadFiles() {
+            if (selectedFiles.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files[]', file);
+            });
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    analysisResults = data.results;
+                    displayResults(data);
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(error => {
+                showError('An error occurred while processing the images.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                document.getElementById('loadingSection').style.display = 'none';
+            });
+        }
+
+        function displayResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            const imageResults = document.getElementById('imageResults');
+            
+            // Update summary statistics
+            const totalImages = data.total_images;
+            const cancerousCount = data.results.filter(r => r.is_cancerous).length;
+            const nonCancerousCount = totalImages - cancerousCount;
+            
+            document.getElementById('totalImages').textContent = totalImages;
+            document.getElementById('cancerousCount').textContent = cancerousCount;
+            document.getElementById('nonCancerousCount').textContent = nonCancerousCount;
+            
+            // Display individual image results
+            imageResults.innerHTML = '';
+            
+            data.results.forEach((result, index) => {
+                if (result.error) {
+                    const errorCard = document.createElement('div');
+                    errorCard.className = 'image-result';
+                    errorCard.innerHTML = `
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>${result.filename}</h6>
+                            <p class="mb-0">Error: ${result.error}</p>
+                        </div>
+                    `;
+                    imageResults.appendChild(errorCard);
+                    return;
+                }
+
+                const resultCard = document.createElement('div');
+                resultCard.className = `image-result ${result.is_cancerous ? 'cancerous' : 'non-cancerous'}`;
+                
+                resultCard.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-image me-2"></i>${result.filename}</h6>
+                            <img src="data:image/jpeg;base64,${result.image}" class="img-fluid rounded" style="max-width: 100%; height: auto;">
+                        </div>
+                        <div class="col-md-8">
+                            <h6><i class="fas fa-chart-line me-2"></i>Analysis Results</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Classification:</label>
+                                <div class="alert ${result.is_cancerous ? 'alert-danger' : 'alert-success'}" role="alert">
+                                    <i class="fas fa-tag me-2"></i>${result.predicted_class}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Confidence:</label>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: ${(result.confidence * 100)}%"></div>
+                                </div>
+                                <small class="text-muted">${(result.confidence * 100).toFixed(1)}%</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Stage:</label>
+                                <span class="badge bg-secondary fs-6">${result.stage}</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Recommendation:</label>
+                                <div class="alert alert-info" role="alert">
+                                    <i class="fas fa-lightbulb me-2"></i>${result.precaution}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                imageResults.appendChild(resultCard);
+            });
+            
+            resultsSection.style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorSection').style.display = 'block';
+        }
+
+        function generateWordReport() {
+            if (analysisResults.length === 0) {
+                alert('No analysis results available to generate report.');
+                return;
+            }
+
+            // Show loading state
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating Report...';
+            btn.disabled = true;
+
+            fetch('/generate-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    results: analysisResults
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('Failed to generate report');
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `skin_cancer_analysis_report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.docx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to generate report. Please try again.');
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        function downloadSummary() {
+            if (analysisResults.length === 0) {
+                alert('No analysis results available.');
+                return;
+            }
+
+            const summary = `
+Skin Cancer Classification Summary Report
+Generated: ${new Date().toLocaleString()}
+Total Images Analyzed: ${analysisResults.length}
+
+Summary:
+- Cancerous Lesions: ${analysisResults.filter(r => r.is_cancerous).length}
+- Non-Cancerous Lesions: ${analysisResults.filter(r => !r.is_cancerous).length}
+
+Detailed Results:
+${analysisResults.map((result, index) => `
+Image ${index + 1}: ${result.filename}
+- Classification: ${result.predicted_class}
+- Confidence: ${(result.confidence * 100).toFixed(1)}%
+- Stage: ${result.stage}
+- Recommendation: ${result.precaution}
+`).join('\n')}
+
+Note: This is an AI-generated analysis and should not replace professional medical diagnosis.
+            `;
+
+            const blob = new Blob([summary], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'skin_cancer_analysis_summary.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function resetForm() {
+            selectedFiles = [];
+            analysisResults = [];
+            displaySelectedFiles();
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+        }
+    </script>
+    
+    <!-- AI Chat Assistant -->
+    <div class="chat-container" id="chatContainer" style="display: none;">
+        <div class="chat-header">
+            <h6>AI Assistant</h6>
+            <button class="btn-close" id="closeChat"></button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Hello! I'm your AI assistant. How can I help you with skin cancer detection today?
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userMessage" placeholder="Type your question..." class="form-control">
+            <button class="btn btn-primary" id="sendMessage">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    <button class="chat-button" id="chatButton">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <style>
+        .chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h6 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background: white;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            margin-right: 10px;
+            outline: none;
+        }
+
+        .chat-input button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+
+    <script>
+        // Chat functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatButton = document.getElementById('chatButton');
+            const chatContainer = document.getElementById('chatContainer');
+            const closeChat = document.getElementById('closeChat');
+            const chatMessages = document.getElementById('chatMessages');
+            const userMessage = document.getElementById('userMessage');
+            const sendButton = document.getElementById('sendMessage');
+
+            // Toggle chat window
+            chatButton.addEventListener('click', function() {
+                chatContainer.style.display = chatContainer.style.display === 'none' ? 'flex' : 'none';
+                if (chatContainer.style.display === 'flex') {
+                    userMessage.focus();
+                }
+            });
+
+            closeChat.addEventListener('click', function() {
+                chatContainer.style.display = 'none';
+            });
+
+            // Handle sending messages
+            function sendMessage() {
+                const message = userMessage.value.trim();
+                if (message === '') return;
+
+                // Add user message to chat
+                addMessage(message, 'user');
+                userMessage.value = '';
+
+                // Show typing indicator
+                const typingIndicator = addTypingIndicator();
+
+                // Send message to backend
+                fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Remove typing indicator
+                    chatMessages.removeChild(typingIndicator);
+                    // Add bot's response
+                    addMessage(data.response, 'bot');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    chatMessages.removeChild(typingIndicator);
+                    addMessage('Sorry, I encountered an error. Please try again later.', 'bot');
+                });
+            }
+
+            // Send message on button click or Enter key
+            sendButton.addEventListener('click', sendMessage);
+            userMessage.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Add message to chat
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Add typing indicator
+            function addTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'message bot-message';
+                typingDiv.id = 'typing-indicator';
+                typingDiv.textContent = '...';
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return typingDiv;
+            }
+        });
+    </script>
+</body>
+</html>
